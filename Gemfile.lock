@@ -93,9 +93,6 @@ GEM
     iso (0.4.0)
       i18n
     json (3.2.0)
-    json_spec (1.1.5)
-      multi_json (~> 1.0)
-      rspec (>= 2.0, < 4.0)
     kramdown (2.6.1)
       rexml (>= 3.4.4)
     liquid (4.0.4)
@@ -206,7 +203,6 @@ DEPENDENCIES
   flamegraph
   haml (~> 6.2)
   i18n-spec (~> 0.6)
-  json_spec (~> 1.1)
   locomotivecms_common!
   locomotivecms_steam!
   memory_profiler
