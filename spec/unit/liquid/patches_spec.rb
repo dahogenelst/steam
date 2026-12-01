@@ -97,3 +97,14 @@ describe ::Liquid::StandardFilters do
   end
 
 end
+
+# the Engine caches the parsed templates with Marshal
+describe 'A parsed liquid template' do
+
+  let(:template) { parse_template('{% if name is present %}Hello {{ name | upcase }}{% endif %}{% for i in (1..2) %}{{ i }}{% endfor %}') }
+
+  subject { Marshal.load(Marshal.dump(template)).render('name' => 'world') }
+
+  it { is_expected.to eq 'Hello WORLD12' }
+
+end
