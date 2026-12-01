@@ -36,7 +36,8 @@ module Locomotive
 
         def render_haml(source, template_path)
           begin
-            Haml::Template.new(escape_attrs: false) { source }.render
+            # single quotes, as haml 6 did: the liquid inside an attribute often uses double quotes
+            Haml::Template.new(escape_attrs: false, attr_quote: "'") { source }.render
           rescue Haml::SyntaxError => e
             raise Steam::RenderError.new(e, template_path, source)
           end

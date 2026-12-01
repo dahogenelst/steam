@@ -78,7 +78,8 @@ GEM
     execjs (2.10.2)
       json (>= 2)
     flamegraph (0.9.5)
-    haml (6.4.0)
+    haml (7.5.2)
+      prism (>= 1.1.0)
       temple (>= 0.8.2)
       thor
       tilt
@@ -190,7 +191,7 @@ GEM
     strscan (3.1.8)
     temple (0.10.7)
     thor (1.5.0)
-    tilt (2.9.0)
+    tilt (2.10.0)
     timecop (0.9.11)
     timeout (0.6.1)
     tzinfo (2.0.6)
@@ -204,7 +205,7 @@ PLATFORMS
 
 DEPENDENCIES
   flamegraph
-  haml (~> 6.2)
+  haml (~> 7.5)
   i18n-spec (~> 0.6)
   locomotivecms_common!
   locomotivecms_steam!
