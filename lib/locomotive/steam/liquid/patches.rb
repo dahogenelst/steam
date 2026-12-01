@@ -8,24 +8,9 @@ Liquid::Condition.operators['starts_with'.freeze] = proc { |_cond, left, right| 
 
 module Liquid
 
-  class Expression
-
-    class << self
-      alias_method :parse_without_extra_literals, :parse
-    end
-
-    EXTRA_LITERALS = {
-      'present' => MethodLiteral.new(:present?, '').freeze
-    }.freeze
-
-    def self.parse(markup)
-      if EXTRA_LITERALS.key?(markup)
-        EXTRA_LITERALS[markup]
-      else
-        parse_without_extra_literals(markup)
-      end
-    end
-
+  # {% if value is present %}: blank and empty are the literals of liquid
+  class Condition
+    @@method_literals = @@method_literals.merge('present' => MethodLiteral.new(:present?, '').freeze)
   end
 
   class ParseContext
@@ -64,6 +49,9 @@ module Liquid
   class PartialCache
 
     def self.load(template_name, context:, parse_context:)
+      # an include names a snippet, the section tags name their folder
+      template_name = "snippets--#{template_name}" unless template_name.include?('--')
+
       begin
         cached_partials = (context.registers[:cached_partials] ||= {})
         cached = cached_partials[template_name]

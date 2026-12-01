@@ -35,7 +35,7 @@ module Locomotive
             # replace the nodes of the current template by those from the parent
             # which itself may have have done the same operation if it includes
             # the extends tag.
-            nodelist.replace(parent_template.root.nodelist)
+            @body = parent_template.root.body
           end
 
           def blank?
@@ -79,7 +79,7 @@ module Locomotive
           end
         end
 
-        ::Liquid::Template.register_tag('extends', Extends)
+        ::Liquid::Environment.default.register_tag('extends', Extends)
       end
     end
   end

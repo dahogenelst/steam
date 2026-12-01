@@ -137,7 +137,7 @@ module Locomotive
           #
           def entry_label(page, context)
             icon  = @_options[:icon] ? '<span></span>' : ''
-            title = @_options[:liquid_render] ? @_options[:liquid_render].render({ 'page' => page }, registers: context.registers) : page.title
+            title = @_options[:liquid_render] ? render_snippet_title(page, context) : page.title
 
             if icon.blank?
               title
@@ -229,6 +229,13 @@ module Locomotive
             @_options[:exclude] = Regexp.new(@_options[:exclude]) if @_options[:exclude]
           end
 
+          # the snippet sees the page only, and shares the registers
+          def render_snippet_title(page, context)
+            subcontext = context.new_isolated_subcontext
+            subcontext['page'] = page
+            @_options[:liquid_render].render(subcontext)
+          end
+
           def set_template_if_asked
             if @_options[:snippet]
               if template = parse_snippet_template(@_options[:snippet])
@@ -296,7 +303,7 @@ module Locomotive
             @_options[:no_wrapper].to_bool
           end
 
-          ::Liquid::Template.register_tag('nav'.freeze, Nav)
+          ::Liquid::Environment.default.register_tag('nav'.freeze, Nav)
         end
       end
     end
