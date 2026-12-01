@@ -18,15 +18,15 @@ module Locomotive
             end
           end
 
+          # look ahead, from the current token, for the end tag before the next opening one
           def find_block_delimiter?(tokenizer)
-            tokenizer.instance_variable_get(:@tokens).each do |token|
-              next if token.empty?
-              if token.start_with?(::Liquid::BlockBody::TAGSTART)
-                if token =~ ::Liquid::BlockBody::FullToken
-                  return false  if Regexp.last_match(1) == @tag_name
-                  return true   if Regexp.last_match(1) == block_delimiter
-                end
-              end
+            offset = tokenizer.instance_variable_get(:@offset)
+            tokenizer.instance_variable_get(:@tokens)[offset..].each do |token|
+              next unless token.start_with?(::Liquid::BlockBody::TAGSTART)
+              next unless (match = ::Liquid::BlockBody::FullToken.match(token))
+
+              return false if match[2] == @tag_name
+              return true  if match[2] == block_delimiter
             end
             false
           end

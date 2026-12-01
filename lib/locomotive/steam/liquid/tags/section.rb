@@ -31,6 +31,11 @@ module Locomotive
             )
           end
 
+          # liquid 5 renders an include through render_to_output_buffer, not render
+          def render_to_output_buffer(context, output)
+            output << render(context)
+          end
+
           def render(context)
             evaluate_attributes(context)
 
@@ -86,7 +91,7 @@ module Locomotive
 
         end
 
-        ::Liquid::Template.register_tag('section'.freeze, Section)
+        ::Liquid::Environment.default.register_tag('section'.freeze, Section)
       end
     end
   end

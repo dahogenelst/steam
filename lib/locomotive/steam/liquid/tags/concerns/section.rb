@@ -59,20 +59,31 @@ module Locomotive::Steam::Liquid::Tags::Concerns
     # - find variables like {{ section.settings.<id> }} or {{ block.settings.<id> }}
     # - once found, get the closest tag
     # - add custom data attributes to it
-    def editor_settings_lookup(root)
-      return if root.nodelist.blank?
+    def editor_settings_lookup(node)
+      # liquid freezes the parsed bodies: replace them (Document/Block @body, For @for_block, If conditions...)
+      node.instance_variables.each do |ivar|
+        value = node.instance_variable_get(ivar)
 
+        if value.is_a?(::Liquid::BlockBody)
+          node.instance_variable_set(ivar, with_editor_settings(value))
+        elsif value.is_a?(Array)
+          value.each { |condition| editor_settings_lookup(condition) if condition.is_a?(::Liquid::Condition) }
+        end
+      end
+    end
+
+    def with_editor_settings(body)
       previous_node = nil
       new_nodelist  = []
 
-      root.nodelist.each_with_index do |node, index|
+      body.nodelist.each_with_index do |node, index|
         if node.is_a?(::Liquid::Variable) && previous_node.is_a?(String)
           matches = node.raw.match(Locomotive::Steam::SECTIONS_SETTINGS_VARIABLE_REGEXP)
 
           # is a section setting variable?
-          if matches && matches[:id] && wrapped_around_tag?(index, root.nodelist)
+          if matches && matches[:id] && wrapped_around_tag?(index, body.nodelist)
             # open the closest HTML tag
-            previous_node.gsub!(/>(\s*)\z/, '\1')
+            new_nodelist[-1] = previous_node.sub(/>(\s*)\z/, '\1')
 
             # here we go, add a liquid variable!
             new_nodelist.push(::Liquid::Variable.new(
@@ -81,9 +92,9 @@ module Locomotive::Steam::Liquid::Tags::Concerns
             )
 
             # close the tag
-            new_nodelist.push('>') #::Liquid::Tokenizer.new('>', previous_node.line_number))
+            new_nodelist.push('>')
           end
-        elsif node.respond_to?(:nodelist)
+        elsif node.is_a?(::Liquid::Tag)
           editor_settings_lookup(node)
         end
 
@@ -92,7 +103,7 @@ module Locomotive::Steam::Liquid::Tags::Concerns
         previous_node = node
       end
 
-      (root.instance_variable_get(:@body) || root).instance_variable_set(:@nodelist, new_nodelist)
+      ::Liquid::BlockBody.new.tap { |new_body| new_body.instance_variable_set(:@nodelist, new_nodelist) }
     end
 
     def wrapped_around_tag?(index, nodelist)
