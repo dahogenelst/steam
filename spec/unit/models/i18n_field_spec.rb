@@ -30,6 +30,15 @@ describe Locomotive::Steam::Models::I18nField do
 
   end
 
+  # a localized tags field of a site in one locale, synced by Wagon
+  describe 'an array, the same in every locale' do
+
+    let(:translations) { %w(intranet hr) }
+
+    it { expect(field[:nl]).to eq %w(intranet hr) }
+
+  end
+
   describe '#dup' do
 
     let(:translations) { { en: 'Hello world', fr: nil } }
