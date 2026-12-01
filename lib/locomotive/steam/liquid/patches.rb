@@ -13,7 +13,29 @@ module Liquid
     @@method_literals = @@method_literals.merge('present' => MethodLiteral.new(:present?, '').freeze)
   end
 
+  # A parsed template keeps its environment, which has an anonymous (strainer) class: a cached (marshaled)
+  # template refers to the default environment, the one Steam registers its tags and filters on.
+  class Environment
+    def _dump(_level)
+      ''
+    end
+
+    def self._load(_data)
+      default
+    end
+  end
+
   class ParseContext
+
+    # a cached (marshaled) template keeps its parse context but not the scanner it parsed with
+    def marshal_dump
+      (instance_variables - [:@string_scanner]).to_h { |name| [name, instance_variable_get(name)] }
+    end
+
+    def marshal_load(variables)
+      variables.each { |name, value| instance_variable_set(name, value) }
+      @string_scanner = StringScanner.new('')
+    end
 
     def []=(option_key, value)
       @options[option_key] = value
