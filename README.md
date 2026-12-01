@@ -1,5 +1,12 @@
 # Steam
 
+[![CI](https://github.com/dahogenelst/steam/actions/workflows/ci.yml/badge.svg)](https://github.com/dahogenelst/steam/actions/workflows/ci.yml)
+
+> **Modernized fork** of [locomotivecms/steam](https://github.com/locomotivecms/steam), one of the LocomotiveCMS gems
+> kept up to date under [dahogenelst](https://github.com/dahogenelst): Ruby 3.3+ (tested on 3.3 and 4.0), Liquid 5,
+> haml 7, MongoDB 8. **Alpha** (2.0.0.alpha1): in development, not used in production yet.
+> Not published on rubygems.org: use it from GitHub.
+
 The rendering stack used by both Wagon and Engine. It includes:
 
 - the rack stack to pages and already precompiled assets (through webpack, vite or other).
@@ -9,12 +16,18 @@ The rendering stack used by both Wagon and Engine. It includes:
 
 **Note:** Steam passes all the specifications of both Wagon and Engine.
 
-## Installation [WIP]
+## Installation
 
-```bash
-gem install puma
-gem install locomotivecms_steam
+```ruby
+gem 'locomotivecms_steam', github: 'dahogenelst/steam', branch: 'master'
 ```
+
+### Upgrading from 1.x
+
+Steam renders with Liquid 5. A site that renders with Steam 1.x renders the same HTML (checked on a complex site),
+but custom Ruby tags or filters written against the Liquid 4 internals may need the Liquid 5 API
+(`render_to_output_buffer`, frozen parsed bodies, `Liquid::Environment.default.register_tag`).
+`.liquid.haml` templates render with haml 7, with single attribute quotes as before.
 
 ## Usage
 
@@ -48,11 +61,8 @@ open localhost:8080
 
 ### Inside Engine / Wagon:
 
-[https://github.com/locomotivecms/engine/blob/master/lib/locomotive/steam_adaptor.rb](https://github.com/locomotivecms/engine/blob/master/lib/locomotive/steam_adaptor.rb)
-[https://github.com/locomotivecms/engine/blob/master/spec/dummy/config/routes.rb](https://github.com/locomotivecms/engine/blob/master/spec/dummy/config/routes.rb#L12)
-
-[https://github.com/locomotivecms/wagon/blob/master/lib/locomotive/wagon/commands/serve_command.rb](https://github.com/locomotivecms/wagon/blob/master/lib/locomotive/wagon/commands/serve_command.rb#L65)
-[https://github.com/locomotivecms/wagon/blob/master/lib/locomotive/wagon/commands/serve_command.rb](https://github.com/locomotivecms/wagon/blob/master/lib/locomotive/wagon/commands/serve_command.rb#L138)
+- Engine: [lib/locomotive/steam_adaptor.rb](https://github.com/dahogenelst/engine/blob/master/lib/locomotive/steam_adaptor.rb)
+- Wagon: [lib/locomotive/wagon/commands/serve_command.rb](https://github.com/dahogenelst/wagon/blob/master/lib/locomotive/wagon/commands/serve_command.rb)
 
 ## TODO
 
@@ -60,44 +70,21 @@ see the list in the issues section.
 
 ## Contributing
 
-1. Fork it ( http://github.com/<my-github-username>/locomotivecms/steam )
+1. Fork it ( https://github.com/dahogenelst/steam/fork )
 2. Create your feature branch (`git checkout -b my-new-feature`)
 3. Commit your changes (`git commit -am 'Add some feature'`)
 4. Push to the branch (`git push origin my-new-feature`)
 5. Create new Pull Request
 
-## Running test with docker
+## Running the specs
 
-A docker configuration is included in this repository, you can run all the tests with the following procedure
+The specs need a MongoDB on localhost:27017 with the sample site:
 
-First run a bash shell inside the container
-
+```bash
+docker run -d --name steam-mongo -p 127.0.0.1:27017:27017 mongo:8.0
+bundle exec rake    # seeds the sample site (mongodb:test:seed), then runs the specs
+bundle exec rspec spec/unit/middlewares/locale_spec.rb
 ```
-docker-compose run steam gosu ubuntu bash
-```
-
-Now you are inside the container you can
-
-Init the database with demo data
-
-```
-rake mongodb:test:seed
-```
-
-Run all the test with
-
-```
-rake spec
-```
-
-Run specific test with rspec
-
-```
-rspec spec/unit/middlewares/locale_spec.rb
-
-```
-
-Note: you do not need to prefix with bundle exec as the docky-ruby image already add it automatically
 
 ## License
 
