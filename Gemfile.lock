@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/dahogenelst/common.git
-  revision: f14372860ec792fbc08688120e8c224bd0d8e68f
+  revision: 58daf5ea35cf701c2fc391f3ed82ce1ee99ef88c
   branch: master
   specs:
     locomotivecms_common (1.0.0.alpha1)
