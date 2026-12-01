@@ -28,7 +28,7 @@ module Locomotive::Steam
       end
 
       def translations=(translations)
-        @translations = (if translations.respond_to?(:fetch)
+        @translations = (if translations.is_a?(Hash) # an array responds to fetch too
           translations
         else
           Hash.new(translations)
