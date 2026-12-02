@@ -19,7 +19,7 @@ The rendering stack used by both Wagon and Engine. It includes:
 ## Installation
 
 ```ruby
-gem 'locomotivecms_steam', github: 'dahogenelst/steam', branch: 'master'
+gem 'locomotivecms_steam', github: 'dahogenelst/steam', tag: 'v2.0.0.alpha1'
 ```
 
 ### Upgrading from 1.x
