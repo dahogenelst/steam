@@ -76,7 +76,7 @@ module Locomotive::Steam
 
       def cache_key
         site, path, query = env['steam.site'], env['PATH_INFO'], env['QUERY_STRING']
-        key = "#{Locomotive::Steam::VERSION}/site/#{site._id}/#{site.last_modified_at.to_i}/page/#{path}/#{query}"
+        key = "#{Locomotive::Steam::VERSION}/site/#{site._id}/#{site.last_modified_at.to_i}/page/#{mounted_on}#{path}/#{query}"
         Digest::MD5.hexdigest(key)
       end
 

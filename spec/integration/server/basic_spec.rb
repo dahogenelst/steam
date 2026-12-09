@@ -115,18 +115,16 @@ describe Locomotive::Steam::Server do
       expect(last_response.body).to include 'Leader: Eddie'
     end
 
-    it 'redirects to the 404 if a locale other than the default one is asked' do
+    it 'renders the 404 if a locale other than the default one is asked' do
       get '/fr/songs/song-number-2'
-      expect(last_response).to be_redirect
-      follow_redirect!
       expect(last_response.status).to eq(404)
+      expect(last_response.body).to include 'Page non trouvée'
     end
 
-    it 'redirects to the 404 if it does not match a content entry' do
+    it 'renders the 404 if it does not match a content entry' do
       get '/songs/unknown'
-      expect(last_response).to be_redirect
-      follow_redirect!
       expect(last_response.status).to eq(404)
+      expect(last_response.body).to include 'page not found'
     end
 
   end

@@ -28,8 +28,7 @@ module Locomotive::Steam
           # log it
           debug_log "Found content entry: #{entry._label}"
         else
-          url = services.url_builder.url_for(page_not_found, locale)
-          redirect_to url, 302
+          raise Locomotive::Steam::PageNotFoundException
         end
       end
 
@@ -50,10 +49,6 @@ module Locomotive::Steam
 
       def content_entry_repository
         services.repositories.content_entry
-      end
-
-      def page_not_found
-        services.page_finder.find('404')
       end
 
     end
