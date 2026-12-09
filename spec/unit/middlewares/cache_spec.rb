@@ -10,6 +10,7 @@ describe Locomotive::Steam::Middlewares::Cache do
   let(:method)          { 'GET' }
   let(:code)            { 200 }
   let(:live_editing)    { nil }
+  let(:mounted_on)      { nil }
   let(:published)       { true }
   let(:etag)            { nil }
   let(:modified_at)     { nil }
@@ -127,6 +128,21 @@ describe Locomotive::Steam::Middlewares::Cache do
 
     end
 
+    context 'the page is previewed from the back-office' do
+
+      let(:mounted_on) { '/locomotive/acme/preview' }
+
+      before do
+        allow(cache).to receive(:read).and_return(nil)
+        allow(cache).to receive(:write).and_return(true)
+      end
+
+      it 'does not share the cache entry of the public page' do
+        expect(send_request[:env]['steam.cache_etag']).not_to eq cache_key
+      end
+
+    end
+
     context 'the request is a POST' do
 
       let(:method) { 'POST' }
@@ -174,6 +190,7 @@ describe Locomotive::Steam::Middlewares::Cache do
       'steam.path'              => path,
       'steam.locale'            => 'en',
       'steam.live_editing'      => live_editing,
+      'steam.mounted_on'        => mounted_on,
       'steam.services'          => instance_double('Services', cache: cache)
     )
 
