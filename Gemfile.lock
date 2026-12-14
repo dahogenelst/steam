@@ -73,7 +73,7 @@ GEM
       multi_json (~> 1.0)
       ostruct (~> 0.6.1)
       rack (>= 1.3)
-    drb (2.2.3)
+    drb (2.3.0)
     duktape (2.7.0.0)
     execjs (2.10.2)
       json (>= 2)
@@ -196,7 +196,7 @@ GEM
     timeout (0.6.1)
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
-    uri (1.1.2)
+    uri (1.1.3)
 
 PLATFORMS
   arm64-darwin
