@@ -35,6 +35,12 @@ describe Locomotive::Steam::Adapters::Filesystem::YAMLLoaders::Page do
         expect(subject[21][:title]).to eq(en: 'Home page', fr: "Ma page d'accueil en production")
       end
 
+      it 'completes a page whose file name has an underscore (the back-office has a dash in its fullpath)' do
+        pages = subject.select { |attributes| attributes[:_fullpath].tr('_', '-') == 'grunge-bands' }
+        expect(pages.size).to eq 1
+        expect(pages.first[:title]).to eq(en: 'Grunge leaders', fr: 'Les leaders du grunge')
+      end
+
       it 'keeps the editable elements of a page only created in the back-office' do
         page = subject.find { |attributes| attributes[:_fullpath] == 'unknown' }
         expect(page[:editable_elements]).to eq [{ block: 'content', slug: 'introduction', content: { fr: 'Created in the back-office' } }]
