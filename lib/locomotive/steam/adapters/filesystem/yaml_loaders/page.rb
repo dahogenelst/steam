@@ -69,8 +69,7 @@ module Locomotive
                 if data['handle'].present? # yeah, core page found!
                   attributes = @pages_by_handle[data['handle']]
                 else
-                  @pages_by_fullpath[data['fullpath']] ||= {}
-                  attributes = @pages_by_fullpath[data['fullpath']]
+                  attributes = find_by_fullpath(data['fullpath']) || (@pages_by_fullpath[data['fullpath']] = {})
                 end
 
                 complete_attributes_from_data(attributes, data, locale)
@@ -228,6 +227,11 @@ module Locomotive
                   leaf[:editable_elements] << build_editable_element(name, content, locale)
                 end
               end
+            end
+
+            # the file of the page emails/confirm-enrollment may be named emails/confirm_enrollment.liquid
+            def find_by_fullpath(fullpath)
+              @pages_by_fullpath[fullpath] || @pages_by_fullpath.find { |key, _| key.dasherize == fullpath }&.last
             end
 
             def find_editable_element(leaf, name)
