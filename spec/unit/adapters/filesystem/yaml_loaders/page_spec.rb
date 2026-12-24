@@ -35,6 +35,11 @@ describe Locomotive::Steam::Adapters::Filesystem::YAMLLoaders::Page do
         expect(subject[21][:title]).to eq(en: 'Home page', fr: "Ma page d'accueil en production")
       end
 
+      it 'keeps the editable elements of a page only created in the back-office' do
+        page = subject.find { |attributes| attributes[:_fullpath] == 'unknown' }
+        expect(page[:editable_elements]).to eq [{ block: 'content', slug: 'introduction', content: { fr: 'Created in the back-office' } }]
+      end
+
       describe 'invalid json' do
 
         let(:env) { :staging }
