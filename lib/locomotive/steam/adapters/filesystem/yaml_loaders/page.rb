@@ -219,6 +219,8 @@ module Locomotive
             def update_editable_elements(leaf, list, locale)
               return if list.blank?
 
+              leaf[:editable_elements] ||= [] # a page only created in the back-office has no local template
+
               list.each do |name, content|
                 if el = find_editable_element(leaf, name)
                   el[:content][locale] ||= content
